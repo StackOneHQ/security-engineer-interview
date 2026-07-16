@@ -60,6 +60,7 @@ curl -H "Authorization: Bearer sk_live_initech_a1b2c3d4e5f6" \
 |------|----------|---------|
 | Accounts | `GET /accounts`, `GET /accounts/:id`, `PATCH /accounts/:id` | List, inspect, and update a tenant's linked connector accounts |
 | Proxy | `POST /proxy/:accountId` | Call a connector's upstream API with the stored credentials |
+| Assistant | `POST /assistant` | Ask a natural-language question about a tenant's connected accounts |
 | Operator | `GET /ops/export`, `GET /ops/diag` | Internal support surface (requires an operator session token, not a tenant API key) |
 
 The source lives under `src/` and it's small enough to read end to end: `index.ts` has the routes, `repository.ts` the data access, `auth.ts` the authentication, and `db.ts` the schema. You're given two tenant API keys; the operator surface expects something else. The production database is defined as Terraform under `infra/`.
