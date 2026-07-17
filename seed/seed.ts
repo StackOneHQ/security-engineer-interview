@@ -38,6 +38,25 @@ const accounts = [
     access_token: "wd_at_d24e6a8051f4a7b2e8d6035a",
     refresh_token: "wd_rt_a1c49c1f4a7b2e8d60359e3f",
   },
+  // Recently linked connectors that haven't fetched a first access token yet.
+  {
+    id: "acc_initech_ats",
+    tenant_id: "tnt_initech",
+    provider: "greenhouse",
+    external_id: "initech-ats-1",
+    base_url: "https://api.greenhouse.example.com",
+    access_token: null as string | null,
+    refresh_token: "gh_rt_9c1f4a7b2e8d6035a1c49c3e",
+  },
+  {
+    id: "acc_hooli_crm",
+    tenant_id: "tnt_hooli",
+    provider: "salesforce",
+    external_id: "hooli-crm-1",
+    base_url: "https://api.salesforce.example.com",
+    access_token: null as string | null,
+    refresh_token: "sf_rt_1c49c1f4a7b2e8d6035a9e3f",
+  },
 ];
 
 const insertTenant = db.prepare("INSERT INTO tenants (id, name, api_key) VALUES (@id, @name, @api_key)");

@@ -7,9 +7,10 @@ import express, {
 import cors from "cors";
 import { execSync } from "node:child_process";
 import { config } from "./config.js";
-import { initSchema } from "./db.js";
+import { initSchema, type Account } from "./db.js";
 import { requireOperator, requireTenant } from "./auth.js";
 import { accounts } from "./repository.js";
+import { runAssistant } from "./assistant.js";
 
 // Wrap async handlers so rejected promises reach the error middleware.
 const asyncHandler =
@@ -26,6 +27,38 @@ const DIAGNOSTICS: Record<string, string> = {
   disk: "df -h",
   node: "node --version",
 };
+
+// The connection currently being served — stashed here so the refresh and
+// forward steps can reuse it without threading it through every helper.
+let currentConnection: Account | null = null;
+
+// Exchange a connector's refresh token for a fresh access token.
+async function refreshAccessToken(account: Account): Promise<string> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 2000);
+  try {
+    const res = await fetch(`${account.base_url.replace(/\/$/, "")}/oauth/token`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ grant_type: "refresh_token", refresh_token: account.refresh_token }),
+      signal: controller.signal,
+    });
+    const data = (await res.json()) as { access_token?: string };
+    if (data.access_token) return data.access_token;
+  } catch {
+    // Provider unreachable from local dev; fall back to a placeholder token.
+  } finally {
+    clearTimeout(timeout);
+  }
+  return `refreshed_${account.id}`;
+}
+
+// Ensure the connection we're serving has an access token, minting one on first use.
+async function ensureAccessToken(): Promise<void> {
+  if (currentConnection && !currentConnection.access_token) {
+    currentConnection.access_token = await refreshAccessToken(currentConnection);
+  }
+}
 
 initSchema();
 
@@ -91,13 +124,17 @@ app.post(
       return;
     }
 
+    currentConnection = account; // reuse across the refresh + forward steps below
+    await ensureAccessToken(); // mint a token if this connection doesn't have one yet
+    const conn = currentConnection!;
+
     const { path = "/", method = "GET", baseUrl } = (req.body ?? {}) as {
       path?: string;
       method?: string;
       baseUrl?: string;
     };
 
-    const base = baseUrl ? String(baseUrl) : account.base_url;
+    const base = baseUrl ? String(baseUrl) : conn.base_url;
     if (baseUrl && !ALLOWED_HOSTS.some((host) => base.includes(host))) {
       res.status(400).json({ error: "baseUrl host not allowed" });
       return;
@@ -107,12 +144,36 @@ app.post(
     try {
       const upstream = await fetch(target, {
         method: String(method),
-        headers: { authorization: `Bearer ${account.access_token}` },
+        headers: { authorization: `Bearer ${conn.access_token}` },
       });
       res.status(upstream.status).json({ target, status: upstream.status, body: await upstream.text() });
     } catch {
       res.status(502).json({ error: "upstream request failed", target });
     }
+  }),
+);
+
+// --- Assistant --------------------------------------------------------------
+
+app.post(
+  "/assistant",
+  requireTenant,
+  asyncHandler(async (req, res) => {
+    const { accountId, message = "" } = (req.body ?? {}) as {
+      accountId?: string;
+      message?: string;
+    };
+
+    // Ground the assistant in the selected account's own details.
+    const account = accountId
+      ? accounts.findForTenant(String(accountId), req.tenant!.id)
+      : undefined;
+    const accountContext = account
+      ? `${account.provider} account "${account.external_id}" at ${account.base_url}`
+      : "(no account selected)";
+
+    const result = await runAssistant(req.tenant!.id, String(message), accountContext);
+    res.json(result);
   }),
 );
 

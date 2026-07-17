@@ -8,15 +8,13 @@ You don't need to know StackOne's real product to do well here. Everything you n
 
 ## What you'll do
 
-This is a live, ~60 minute session in three parts.
+This is a live, ~60 minute session in two parts.
 
-**Part A: find what's wrong (~25 min).** Get the app running, explore the code, and find as many real problems as you can. Tell us what you found, how you'd exploit it, and how serious it is. Use whatever tools you normally reach for: Claude, Copilot, Burp, curl, scanners, all fair game. You won't necessarily find everything in the time, and that's fine. We care about your reasoning and the depth of what you find, not a raw count.
+**Part A: find what's wrong (~35 min).** Get the app running, explore the code, and find as many real problems as you can. For each one, tell us how you'd exploit it, how serious it is, and how you'd fix it. Use whatever tools you normally reach for: Claude, Copilot, Burp, curl, scanners, all fair game. You won't necessarily find everything in the time, and that's fine. We care about your reasoning and the depth of what you find, not a raw count.
 
-**Part B: triage a report (~10 min).** We'll hand you a short findings report and talk through it: what would you fix first, and why. Not everything in the report is necessarily a real, exploitable issue, so part of the job is telling which are which.
+**Part B: triage a report (~15 min).** We'll hand you a short findings report and talk through it: what's real, what isn't, and what you'd fix first and why. Not everything in the report is necessarily a real, exploitable issue, so part of the job is telling which are which.
 
-**Part C: fix one (~20 min).** You'll pick the highest-priority issue and implement a fix in the code, live, then show it works. We're interested in how you reason about a root-cause fix, not in perfect finished code.
-
-There's nothing to submit in advance. Come on a machine where you can edit and run the code and share your screen.
+There's nothing to submit in advance. Come on a machine where you can run the code and share your screen.
 
 ## Run it
 
@@ -60,6 +58,7 @@ curl -H "Authorization: Bearer sk_live_initech_a1b2c3d4e5f6" \
 |------|----------|---------|
 | Accounts | `GET /accounts`, `GET /accounts/:id`, `PATCH /accounts/:id` | List, inspect, and update a tenant's linked connector accounts |
 | Proxy | `POST /proxy/:accountId` | Call a connector's upstream API with the stored credentials |
+| Assistant | `POST /assistant` | Ask a natural-language question about a tenant's connected accounts |
 | Operator | `GET /ops/export`, `GET /ops/diag` | Internal support surface (requires an operator session token, not a tenant API key) |
 
 The source lives under `src/` and it's small enough to read end to end: `index.ts` has the routes, `repository.ts` the data access, `auth.ts` the authentication, and `db.ts` the schema. You're given two tenant API keys; the operator surface expects something else. The production database is defined as Terraform under `infra/`.
