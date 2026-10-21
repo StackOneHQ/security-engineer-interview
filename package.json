@@ -5,7 +5,7 @@
   "description": "Intentionally vulnerable mini integration gateway — StackOne Security Engineer interview exercise. DO NOT DEPLOY.",
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "scripts": {
     "seed": "tsx seed/seed.ts",
