@@ -1,4 +1,4 @@
-FROM node:22.23.5-slim
+FROM docker.aikido.io/8f406c9740eb7535e34f/node:22.23.5-bookworm-slim-aikido
 
 WORKDIR /app
 COPY package.json ./
