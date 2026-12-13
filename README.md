@@ -18,7 +18,7 @@ There's nothing to submit in advance. Come on a machine where you can run the co
 
 ## Run it
 
-You need Node 22.23.5 (or Docker).
+Use Node 22.24.0 or Docker.
 
 ```bash
 npm install
